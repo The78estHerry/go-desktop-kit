@@ -27,6 +27,7 @@ Go のデスクトッププログラム向けの再利用可能な基礎パッ�
 | `desktop/i18n` | UI の翻訳：メッセージ表（訳がなければ既定の言語）、システムの優先言語から選択（繁体字と簡体字を区別） | v0.2.0 |
 | `desktop/userauth` | OS の本人確認：Windows Hello（顔、指紋、PIN）、macOS の Touch ID／ログインパスワード。Linux では使用不可 | v0.3.0 |
 | `desktop/apppin` | OS で本人確認できない場合のアプリ PIN：argon2id ハッシュのみ保存、5 回間違えるとロック（30 秒から倍々、最大 1 時間）、再起動してもリセットしない | v0.3.0 |
+| `desktop/clipboard` | トークンなどの秘密を短時間クリップボードに置く：Windows では履歴（Win+V）とクラウドクリップボードに残らない印を付け、macOS では秘密の内容として扱う。内容が変わっていないときだけ消去・置き換え。Linux では使用不可 | 未リリース |
 
 ## インストール
 
@@ -74,6 +75,7 @@ if err := sealbox.Seal(&buf, data, passphrase); err != nil {
 | `tray` | 実機テスト済み | 実装済み・未テスト | 実装済み・未テスト |
 | `desktop/userauth` | 実機テスト済み | 実装済み・未テスト | 非対応（アプリ PIN を使用） |
 | `desktop/apppin` | 実機テスト済み | CI でテスト | CI でテスト |
+| `desktop/clipboard` | 実機テスト済み | 実装済み・未テスト | 非対応 |
 
 ## ライセンス
 

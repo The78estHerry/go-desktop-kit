@@ -27,6 +27,7 @@ UI components that depend on [Gio](https://gioui.org) live in a separate reposit
 | `desktop/i18n` | UI translation: message table (missing text falls back to the default language), picks from the system's preferred languages (tells Traditional and Simplified Chinese apart) | v0.2.0 |
 | `desktop/userauth` | OS user verification: Windows Hello (face, fingerprint, PIN), macOS Touch ID or login password; unavailable on Linux | v0.3.0 |
 | `desktop/apppin` | An app PIN when the OS cannot verify: only an argon2id hash is stored; 5 wrong attempts lock it (30 seconds, doubling up to one hour), surviving restarts | v0.3.0 |
+| `desktop/clipboard` | Puts a secret such as a token on the clipboard for a short time: marked on Windows to stay out of clipboard history (Win+V) and cloud clipboard, concealed on macOS; cleared or replaced only while it is still there; unavailable on Linux | Not released yet |
 
 ## Install
 
@@ -74,6 +75,7 @@ Only Windows is tested on real hardware so far. GitHub Actions builds macOS and 
 | `tray` | Tested on hardware | Implemented, not tested | Implemented, not tested |
 | `desktop/userauth` | Tested on hardware | Implemented, not tested | Unsupported (use the app PIN) |
 | `desktop/apppin` | Tested on hardware | Tested in CI | Tested in CI |
+| `desktop/clipboard` | Tested on hardware | Implemented, not tested | Unsupported |
 
 ## License
 
