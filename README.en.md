@@ -24,10 +24,10 @@ UI components that depend on [Gio](https://gioui.org) live in a separate reposit
 | `tray` | System tray icon and menu (wraps fyne.io/systray; callbacks, PNG icons converted to ICO on Windows) | v0.2.0 |
 | `desktop/single` | Run one instance; a second launch asks the first to show itself | v0.2.0 |
 | `desktop/autostart` | Start at login (Windows Run key, macOS LaunchAgent, Linux XDG autostart) | v0.2.0 |
-| `desktop/i18n` | UI translation: message table (missing text falls back to the default language), picks from the system's preferred languages (tells Traditional and Simplified Chinese apart) | v0.2.0 |
+| `desktop/i18n` | UI translation: message table (missing text falls back to the default, then the base language), picks from the system's preferred languages (tells Traditional and Simplified Chinese apart); JSON language packs (built in, or dropped into a folder by users; plain text only), `{name}` placeholders, translation completeness check | v0.2.0 (packs v0.4.0) |
 | `desktop/userauth` | OS user verification: Windows Hello (face, fingerprint, PIN), macOS Touch ID or login password; unavailable on Linux | v0.3.0 |
 | `desktop/apppin` | An app PIN when the OS cannot verify: only an argon2id hash is stored; 5 wrong attempts lock it (30 seconds, doubling up to one hour), surviving restarts | v0.3.0 |
-| `desktop/clipboard` | Puts a secret such as a token on the clipboard for a short time: marked on Windows to stay out of clipboard history (Win+V) and cloud clipboard, concealed on macOS; cleared or replaced only while it is still there; unavailable on Linux | Not released yet |
+| `desktop/clipboard` | Puts a secret such as a token on the clipboard for a short time: marked on Windows to stay out of clipboard history (Win+V) and cloud clipboard, concealed on macOS; cleared or replaced only while it is still there; unavailable on Linux | v0.4.0 |
 
 ## Install
 

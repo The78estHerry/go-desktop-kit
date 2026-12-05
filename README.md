@@ -22,10 +22,10 @@ Go 桌面程式的可重用基礎套件：把機密存進作業系統的保管�
 | `tray` | 系統列圖示與選單（包裝 fyne.io/systray；用 callback、PNG 圖示，Windows 自動轉 ICO） | v0.2.0 |
 | `desktop/single` | 只執行一份；第二份啟動時請第一份顯示出來 | v0.2.0 |
 | `desktop/autostart` | 登入時啟動（Windows Run 機碼、macOS LaunchAgent、Linux XDG autostart） | v0.2.0 |
-| `desktop/i18n` | 介面翻譯：訊息表（缺字退回預設語言）、依系統偏好語言挑選（分辨繁簡中文） | v0.2.0 |
+| `desktop/i18n` | 介面翻譯：訊息表（缺字依序退回預設語言、基準語言）、依系統偏好語言挑選（分辨繁簡中文）；JSON 語言包（內建或使用者放進資料夾，只收純文字）、`{名稱}` 具名參數、檢查翻譯是否齊全 | v0.2.0（語言包 v0.4.0） |
 | `desktop/userauth` | 作業系統的本人驗證：Windows Hello（臉部、指紋、PIN）、macOS Touch ID／登入密碼；Linux 回傳無法使用 | v0.3.0 |
 | `desktop/apppin` | 作業系統無法驗證時的 App PIN：只存 argon2id 雜湊，連錯 5 次後鎖定（30 秒起每次加倍，最多 1 小時），重開程式不歸零 | v0.3.0 |
-| `desktop/clipboard` | 把 Token 這類機密短暫放進剪貼簿：Windows 加標記不進歷程記錄（Win+V）與雲端剪貼簿，macOS 標成機密內容；只在內容沒被換掉時才清除或替換；Linux 回傳無法使用 | 尚未發版 |
+| `desktop/clipboard` | 把 Token 這類機密短暫放進剪貼簿：Windows 加標記不進歷程記錄（Win+V）與雲端剪貼簿，macOS 標成機密內容；只在內容沒被換掉時才清除或替換；Linux 回傳無法使用 | v0.4.0 |
 
 ## 安裝
 

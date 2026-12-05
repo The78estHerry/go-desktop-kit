@@ -1,8 +1,9 @@
 // Package i18n translates UI text with a message table.
 //
 // Each language is a map from a message key to its text. Lookups fall back
-// to the fallback language, then to the key itself, so a missing
-// translation shows up as English (or as the key) instead of failing:
+// to the fallback language, then to the base language (see SetBase), then
+// to the key itself, so a missing translation shows up as English (or as
+// the key) instead of failing:
 //
 //	cat := i18n.New("en")
 //	cat.Add("en", map[string]string{"greet": "Hello, %s"})
@@ -10,6 +11,11 @@
 //	cat.Add("ja", map[string]string{"greet": "こんにちは、%s"})
 //	cat.SetLanguage(i18n.Match(i18n.SystemLanguages(), cat.Languages(), "en"))
 //	label := cat.T("greet", name)
+//
+// Messages can also come from JSON language packs, built in with embed or
+// dropped into a folder by users (see LoadFS and LoadDir); pack text is
+// accepted only if it is plain text. TNamed fills {name} placeholders,
+// which suits packs written by other people better than fmt verbs.
 //
 // Language tags are BCP 47 style ("en", "zh-TW", "ja"); "_" and POSIX
 // suffixes such as ".UTF-8" are accepted. Where the language comes from is
@@ -29,6 +35,7 @@ import (
 type Catalog struct {
 	mu       sync.RWMutex
 	fallback string
+	base     string // consulted after fallback; "" if unset
 	current  string
 	msgs     map[string]map[string]string
 	langs    []string
@@ -81,22 +88,56 @@ func (c *Catalog) Language() string {
 	return c.current
 }
 
+// SetBase sets the base language: the most complete one, usually the
+// language the messages are first written in. Lookups try it after the
+// fallback language and before giving up with the key, and Lint compares
+// other languages with it. Pass "" to unset.
+func (c *Catalog) SetBase(lang string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.base = Canonical(lang)
+}
+
+// lookup finds key in the current, fallback and base languages, in that
+// order; it returns the key itself if none has it.
+func (c *Catalog) lookup(key string) string {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	for _, lang := range []string{c.current, c.fallback, c.base} {
+		if s, ok := c.msgs[lang][key]; ok {
+			return s
+		}
+	}
+	return key
+}
+
 // T returns the message for key in the current language. With args, the
 // message is a fmt format string.
 func (c *Catalog) T(key string, args ...any) string {
-	c.mu.RLock()
-	s, ok := c.msgs[c.current][key]
-	if !ok {
-		s, ok = c.msgs[c.fallback][key]
-	}
-	c.mu.RUnlock()
-	if !ok {
-		s = key
-	}
+	s := c.lookup(key)
 	if len(args) > 0 {
 		return fmt.Sprintf(s, args...)
 	}
 	return s
+}
+
+// TNamed returns the message for key in the current language with each
+// {name} placeholder replaced. pairs alternates names and values:
+//
+//	cat.TNamed("saved", "file", path, "n", "3") // "Saved {file} ({n} lines)"
+//
+// Unknown placeholders are left as they are, and values are not scanned
+// for further placeholders.
+func (c *Catalog) TNamed(key string, pairs ...string) string {
+	s := c.lookup(key)
+	if len(pairs) < 2 {
+		return s
+	}
+	old := make([]string, 0, len(pairs))
+	for i := 0; i+1 < len(pairs); i += 2 {
+		old = append(old, "{"+pairs[i]+"}", pairs[i+1])
+	}
+	return strings.NewReplacer(old...).Replace(s)
 }
 
 // Missing returns, sorted, the keys the fallback language has and lang
