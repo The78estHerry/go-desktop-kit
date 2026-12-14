@@ -103,8 +103,22 @@ func (c *Catalog) SetBase(lang string) {
 func (c *Catalog) lookup(key string) string {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
-	for _, lang := range []string{c.current, c.fallback, c.base} {
-		if s, ok := c.msgs[lang][key]; ok {
+	return c.find(c.current, key)
+}
+
+// lookupIn is lookup with lang (matched to the languages available, see
+// Match) in place of the current language.
+func (c *Catalog) lookupIn(lang, key string) string {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.find(Match([]string{lang}, c.langs, c.fallback), key)
+}
+
+// find looks key up in lang, the fallback and the base language. The
+// caller holds c.mu.
+func (c *Catalog) find(lang, key string) string {
+	for _, l := range []string{lang, c.fallback, c.base} {
+		if s, ok := c.msgs[l][key]; ok {
 			return s
 		}
 	}
@@ -114,7 +128,19 @@ func (c *Catalog) lookup(key string) string {
 // T returns the message for key in the current language. With args, the
 // message is a fmt format string.
 func (c *Catalog) T(key string, args ...any) string {
-	s := c.lookup(key)
+	return format(c.lookup(key), args)
+}
+
+// TIn is T in the language lang instead of the current one, without
+// changing the current language. lang is matched to the languages
+// available as in SetLanguage, so a server can answer each request in the
+// language it asked for (for example from Accept-Language) with one
+// shared catalog.
+func (c *Catalog) TIn(lang, key string, args ...any) string {
+	return format(c.lookupIn(lang, key), args)
+}
+
+func format(s string, args []any) string {
 	if len(args) > 0 {
 		return fmt.Sprintf(s, args...)
 	}
@@ -129,7 +155,16 @@ func (c *Catalog) T(key string, args ...any) string {
 // Unknown placeholders are left as they are, and values are not scanned
 // for further placeholders.
 func (c *Catalog) TNamed(key string, pairs ...string) string {
-	s := c.lookup(key)
+	return named(c.lookup(key), pairs)
+}
+
+// TNamedIn is TNamed in the language lang instead of the current one; see
+// TIn.
+func (c *Catalog) TNamedIn(lang, key string, pairs ...string) string {
+	return named(c.lookupIn(lang, key), pairs)
+}
+
+func named(s string, pairs []string) string {
 	if len(pairs) < 2 {
 		return s
 	}
